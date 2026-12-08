@@ -100,6 +100,23 @@ test('End-to-End 軟硬體雙向閉環：ESP32-C3 硬體封包 -> 橋接器 -> T
     const breathPacket = receivedOsc.find((b) => b.toString('utf8').includes('/bio/c3-01/breath'));
     assert.ok(breathPacket, '應收到 /bio/c3-01/breath OSC 封包');
 
+    // A2. 測試雙人 ESP-NOW (G1-A & G1-B) 透過舞台 USB 接收盒進入橋接器，自動產出 /duet/G1/throw 與 /duet/G1/coherence！
+    bridge.handleHardwareJsonLine(
+      JSON.stringify({ id: 'G1-A', groupId: 1, role: 'A', event: 1, impactG: 2.6, flex: 0.7, gsrTouch: 1 }),
+      'USB:StageDongle'
+    );
+    bridge.handleHardwareJsonLine(
+      JSON.stringify({ id: 'G1-B', groupId: 1, role: 'B', event: 0, impactG: 1.1, flex: 0.65, gsrTouch: 1 }),
+      'USB:StageDongle'
+    );
+    await new Promise((r) => setTimeout(r, 80));
+
+    const throwPkt = receivedOsc.find((b) => b.toString('utf8').includes('/duet/G1/throw'));
+    assert.ok(throwPkt, '應收到雙人拋球 /duet/G1/throw OSC 事件');
+    const cohPkt = receivedOsc.find((b) => b.toString('utf8').includes('/duet/G1/coherence'));
+    assert.ok(cohPkt, '應收到雙人同步率 /duet/G1/coherence OSC 通道');
+    assert.ok(cohPkt.readFloatBE(cohPkt.length - 4) > 0.9, '兩人彎曲/呼吸相近時同步率應 > 0.9');
+
     // B. 舞台軟體 -> 橋接器 -> 反向點亮實體 ESP32-C3 燈條與震動馬達
     const cueRes = await fetch(`http://127.0.0.1:${httpPort}/api/command`, {
       method: 'POST',

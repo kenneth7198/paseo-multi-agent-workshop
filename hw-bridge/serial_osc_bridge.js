@@ -94,6 +94,9 @@ function createHardwareSoftwareBridge(options = {}) {
 
     const state = {
       id,
+      groupId: pkt.groupId !== undefined ? Number(pkt.groupId) : null,
+      role: pkt.role || null,
+      event: pkt.event !== undefined ? Number(pkt.event) : 0,
       sourceChannel,
       imuOk,
       impactG,
@@ -108,7 +111,12 @@ function createHardwareSoftwareBridge(options = {}) {
       breath: pkt.breath !== undefined ? Number(pkt.breath) : null,
       gsr: pkt.gsr !== undefined ? Number(pkt.gsr) : null,
       gsrTouch: pkt.gsrTouch !== undefined ? Number(pkt.gsrTouch) : 0,
-      burst: impactG >= 2.2 || btn === 1 || Number(pkt.beat) === 1 || Number(pkt.gsrTouch) === 1,
+      burst:
+        impactG >= 2.2 ||
+        btn === 1 ||
+        Number(pkt.beat) === 1 ||
+        Number(pkt.gsrTouch) === 1 ||
+        Number(pkt.event) === 1,
       updatedAtMs: Date.now()
     };
     devices.set(id, state);
@@ -126,6 +134,26 @@ function createHardwareSoftwareBridge(options = {}) {
     if (state.breath !== null) oscChannels.push([`/bio/${id}/breath`, [state.breath]]);
     if (state.gsr !== null) oscChannels.push([`/bio/${id}/gsr`, [state.gsr]]);
     if (pkt.gsrTouch !== undefined) oscChannels.push([`/bio/${id}/gsrTouch`, [state.gsrTouch]]);
+
+    // 若為 ESP-NOW 雙人分組封包 (G<n>-A & G<n>-B)，自動計算雙人同步率與拋球事件 OSC！
+    if (state.groupId !== null) {
+      const gid = `G${state.groupId}`;
+      if (state.event === 1) {
+        oscChannels.push([`/duet/${gid}/throw`, [1.0]]);
+        recordEvent('ESPNOW -> OSC', gid, `🌠 ${id} 揮臂拋出光球! (/duet/${gid}/throw)`);
+      } else if (state.event === 2) {
+        oscChannels.push([`/duet/${gid}/stomp`, [1.0]]);
+        recordEvent('ESPNOW -> OSC', gid, `💥 ${id} 壓電踏步/觸碰衝擊波! (/duet/${gid}/stomp)`);
+      }
+      const partnerA = devices.get(`${gid}-A`);
+      const partnerB = devices.get(`${gid}-B`);
+      if (partnerA && partnerB) {
+        const coherence = Math.max(0, 1 - Math.abs(partnerA.flex - partnerB.flex));
+        const touchSync = partnerA.gsrTouch === 1 && partnerB.gsrTouch === 1 ? 1 : 0;
+        oscChannels.push([`/duet/${gid}/coherence`, [coherence]]);
+        oscChannels.push([`/duet/${gid}/touchSync`, [touchSync]]);
+      }
+    }
 
     for (const [addr, vals] of oscChannels) {
       const oscBuf = encodeOscMessage(addr, vals);
