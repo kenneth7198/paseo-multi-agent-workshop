@@ -11,8 +11,15 @@
       "type": "service",
       "command": "node src/server.js"
     },
+    "wearable:sim": {
+      "type": "service",
+      "command": "node wearable-esp32c3/simulator/stage-bridge.js"
+    },
     "check": {
       "command": "node scripts/scoreboard.js"
+    },
+    "check:wearable": {
+      "command": "node scripts/wearable-scoreboard.js"
     },
     "test:all": {
       "command": "npm run test:all"

@@ -1,14 +1,17 @@
 {
   "name": "paseo-multi-agent-workshop",
-  "version": "1.0.0",
-  "description": "2-hour hands-on workshop comparing Standard AI Coding Multi-Agents vs Paseo Multi-Agent Orchestration",
+  "version": "1.1.0",
+  "description": "2-hour hands-on workshop comparing Standard AI Coding Multi-Agents vs Paseo Multi-Agent Orchestration, plus ESP32-C3 Wearable Performance cases & simulator",
   "private": true,
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/baseline.test.js",
     "test:all": "node --test tests/baseline.test.js tests/acceptance.test.js",
-    "check": "node scripts/scoreboard.js"
+    "check": "node scripts/scoreboard.js",
+    "wearable:sim": "node wearable-esp32c3/simulator/stage-bridge.js",
+    "check:wearable": "node scripts/wearable-scoreboard.js",
+    "test:wearable": "node --test tests/wearable.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

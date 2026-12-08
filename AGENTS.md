@@ -28,3 +28,9 @@
 - `docs/issues/ISSUE-01-filter-and-stats.md`：修復狀態篩選（已完成任務無法顯示）與高優先級未完成統計錯誤。
 - `docs/issues/ISSUE-02-search-and-tags.md`：新增關鍵字搜尋（`?q=`）與標籤過濾（`?tag=`）API 及前端搜尋列。
 - `docs/issues/ISSUE-03-security-and-validation.md`：修補任務建立 API 欄位驗證缺失與前端 DOM XSS 渲染漏洞。
+
+## 5. 穿戴裝置表演專題（ESP32-C3 × 感測器 × 舞台上位機）附加規範
+若任務涉及 `wearable-esp32c3/` 目錄下的穿戴韌體（`.ino`）或舞台橋接模擬器（`stage-bridge.js`）：
+- **必讀硬體安全契約**：修改或審查任何 ESP32-C3 程式碼前，**必須先完整閱讀 `wearable-esp32c3/ESP32C3_HARDWARE_RULES.md`**（嚴禁使用不存在的 `GPIO22~39`、嚴禁呼叫 C3 不支援的 `touchRead()`、避開 `GPIO9` Strapping 與 `GPIO18/19` USB CDC、限制 NeoPixel 亮度 `<= 80`、全程使用 `millis()` 零阻塞並保留 `ArduinoOTA.handle()` 與斷線自治模式）。
+- **專用審查角色**：`prompts/roles/hardware-safety-reviewer.md`。
+- **穿戴專題驗證指令**：`npm run check:wearable` 與 `npm run test:wearable`。

@@ -51,11 +51,14 @@ flowchart TB
 | **00:45 - 01:25** (40m) | **Module 2：Paseo CLI 平行派工與跨模型審查** | Lab 2A `paseo.json` 託管腳本；Lab 2B `paseo run` 背景雙開 Worktree、`paseo send` 即時糾偏、異質模型唯讀 Review | [02-paseo-cli-orchestration.md](./curriculum/02-paseo-cli-orchestration.md) |
 | **01:25 - 01:50** (25m) | **Module 3：Paseo MCP 主帥自主編排與委員會** | 設定四大 Agent Profiles、由主帥 Agent 自動透過 MCP 拆解派工並組建雙模型唯讀審查攻克 `ISSUE-03` | [03-paseo-mcp-autonomous.md](./curriculum/03-paseo-mcp-autonomous.md) |
 | **01:50 - 02:00** (10m) | **Module 4：合併驗收、排程巡檢與選型決策樹** | 分支合併、`npm run check` **4/4 全綠通關**、`paseo schedule` 自動巡檢延伸與架構選型總結 | [04-wrapup-and-patterns.md](./curriculum/04-wrapup-and-patterns.md) |
+| **延伸專題** (45-60m) | **Module 5：穿戴裝置表演 ESP32-C3 × 多 Agents 實戰** | 三大舞台穿戴案例、ESP32-C3 腳位/電流/OTA 唯讀安全審查、雙軌搶修韌體與導演上位機模擬器 | [05-wearable-esp32c3-cases.md](./curriculum/05-wearable-esp32c3-cases.md) |
 
-**輔助資源：**
+**輔助資源與穿戴專題案例庫：**
+- [穿戴裝置表演 × ESP32-C3 多 Agents 應用案例集 (CASEBOOK.md)](./wearable-esp32c3/CASEBOOK.md)
+- [ESP32-C3 穿戴硬體腳位與舞台安全契約 (ESP32C3_HARDWARE_RULES.md)](./wearable-esp32c3/ESP32C3_HARDWARE_RULES.md)
 - [一頁式指令與架構速查表 (CHEATSHEET.md)](./curriculum/CHEATSHEET.md)
 - [講師帶課與控場指南 (INSTRUCTOR_GUIDE.md)](./curriculum/INSTRUCTOR_GUIDE.md)
-- [卡關救援參考解答 (SOLUTION_GUIDE.md)](./solutions/SOLUTION_GUIDE.md)
+- [卡關救援參考解答 (SOLUTION_GUIDE.md)](./solutions/SOLUTION_GUIDE.md) ｜ [穿戴專題解答 (WEARABLE_SOLUTION_GUIDE.md)](./wearable-esp32c3/solutions/WEARABLE_SOLUTION_GUIDE.md)
 
 ---
 
@@ -94,6 +97,25 @@ npm start
    - 擴充 `GET /api/tasks?q=<keyword>&tag=<tag>` 與前端即時搜尋/標籤篩選列。
 3. **[ISSUE-03：API 輸入驗證缺失與前端 XSS 資安漏洞](./docs/issues/ISSUE-03-security-and-validation.md)** *(Module 2 審查 & Module 3 MCP 委員會修復實戰)*
    - `POST /api/tasks` 未擋空白/超長標題與非法優先級，且前端使用未跳脫的 `innerHTML` 渲染任務標題導致 DOM XSS。
+
+---
+
+## 穿戴裝置表演專題：ESP32-C3 × 感測器多 Agents 應用案例與舞台模擬沙盒
+
+針對**數位表演藝術與穿戴互動設計**（`ESP32-C3` + `MPU6050` 六軸姿態 + `Flex` 彎曲 + `MAX30102` 生理訊號 + 導電織品 + `WS2812B` 燈帶 + 微型震動馬達 + 上位機 `TouchDesigner / Max/MSP` 連動），本專案額外設計完整的多 Agent 角色分工與零依賴虛擬舞台沙盒：
+
+1. **三大舞台應用案例集（[wearable-esp32c3/CASEBOOK.md](./wearable-esp32c3/CASEBOOK.md)）**：
+   - **案例一《脈動袖甲 PulseSleeve》**：單人舞者揮臂爆發光效 + 手肘彎曲色溫 + 暗場無聲觸覺節拍器（`Firmware-Coder` + `Hardware-Safety-Reviewer` + 排練數據調校代理）。
+   - **案例二《心跳共振 DuoSync》**：雙人／群舞生理心率呼吸同步 + 導電布手掌接觸（避開 ESP32-C3 無 `touchRead()` 硬體陷阱）+ `ESP-NOW` 無路由器低延遲廣播（雙 Worktree + 封包對齊唯讀委員會）。
+   - **案例三《舞台指揮家 StageLink》**：上位機 `UDP/OSC` 舞台投影連動 + **服裝縫死後的 OTA 無線更新保護** + **觀眾進場 Wi-Fi 斷線 3 秒自動降級本地自治模式（Show-Must-Go-On Fail-Safe）** + 開演前 5 分鐘低電量自動巡檢。
+2. **沒有實體板子也能立刻演練的虛擬舞台與自動韌體審查器**：
+   ```bash
+   # 1. 掃描 ESP32-C3 韌體腳位幻覺、電池過流、delay() 阻塞與上位機巡檢狀態
+   npm run check:wearable
+
+   # 2. 啟動 StageLink 舞台導演上位機監控台 (預設 http://localhost:3100)
+   npm run wearable:sim
+   ```
 
 ---
 
