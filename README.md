@@ -1,8 +1,34 @@
-# Paseo vs 標準多 Agents：2 小時全實戰教學工作坊
+# Paseo × 多 Agents 兩小時實戰工作坊：從「軟硬體整合（1 控 3 戰隊）」到跨模型編排
 
-> **零外部依賴沙盒 × 對照式漸進實作 × 120 分鐘從手動多終端機升級到 Paseo 跨模型自主編排**
+> **雙主軸教學設計（皆可在 2 小時內完整實作、零外部 `npm install` 依賴！）**
+> - **🎯 主軸 A（軟硬體整合 × 穿戴表演篇 — 推薦首選！）**：直接回答**「桌上的 ESP32-C3、感測器跟燈條要怎麼接在電腦軟體與 TouchDesigner 上？」**，並親手建構 **「1 個主控 Agent 控制 3 個專職 Agents（硬體接線診斷師 ＋ C3 韌體感測師 ＋ 舞台軟體 OSC 橋接師）」** 一起解決現場接線與軟硬體聯調問題！
+>   👉 立即開啟教案：**[curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md](./curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md)** ｜ **[實際硬體怎麼接在軟體上手冊](./wearable-esp32c3/HARDWARE_TO_SOFTWARE_GUIDE.md)**
+> - **💻 主軸 B（純軟體對照基礎篇）**：在不帶任何硬體的環境下，以輕量看板沙盒對照「標準原生 Subagent / 手動 Git Worktree」與「Paseo CLI / MCP 跨模型編排」。
+>   👉 開啟基礎課綱：**[curriculum/00-prep-and-quickstart.md](./curriculum/00-prep-and-quickstart.md)**
 
-本教材專為已有單一 AI Coding Agent（Claude Code、Codex、GitHub Copilot、OpenCode、Antigravity）經驗的開發者與團隊設計。在 **120 分鐘**內，學員將在同一個內建真實 Bug、新功能需求與資安漏洞的輕量全端專案（**PulseBoard 任務看板**）上，依序親手實作**「標準多 Agents 協作」**與**「Paseo 跨模型多 Agent 編排」**，從體會痛點到掌握多代理工程化實務。
+---
+
+## 焦點架構：如何建構「1 個主控 Agent 控制 3 個 Agents」打通軟硬體？
+
+```mermaid
+flowchart TB
+    Creator["創作者 / 學生\n（桌上有 ESP32-C3 + MPU6050 + 彎曲感測 + WS2812B 燈條）"] --> Lead["👑 主控 Agent：軟硬體整合總指揮\n(prompts/1-controls-3/00-commander-lead.md)"]
+    Lead -->|"1. 掃描 USB Port 與診斷分壓/共地/I2C"| A1["🔌 Agent 1：硬體接線診斷師\n執行 hw_doctor.js 抓出實體插錯哪條線"]
+    Lead -->|"2. 鎖定腳位與一行 JSON 契約"| A2["⚡ Agent 2：ESP32-C3 韌體師\n非阻塞感測濾波 + Serial/UDP 雙向收發"]
+    Lead -->|"3. 同步對齊接收端與反向控燈"| A3["🎭 Agent 3：舞台軟體橋接師\nserial_osc_bridge.js 轉發 TouchDesigner OSC :7000"]
+```
+
+### 軟硬體整合 30 秒快速體驗指令
+```bash
+# 1. 掃描電腦目前已插上的實體 ESP32-C3 USB 連接埠 (Windows COMx / macOS cu.usbmodem / Linux ttyACM)
+npm run hw:scan
+
+# 2. 啟動「USB Serial + Wi-Fi UDP(:9000) ↔ TouchDesigner OSC(:7000) + 網頁雙向控燈台(:3200)」三合一橋接器
+npm run bridge
+
+# 3. 一鍵啟動「1 個主控 Agent 控制 3 個子 Agents」聯合排解軟硬體接線與通訊故障！
+bash scripts/run-1-controls-3.sh mcp   # (或用 cli 模式逐步觀察 1 控 3 調度過程)
+```
 
 ---
 
