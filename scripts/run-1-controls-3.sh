@@ -13,15 +13,16 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 MODE="${1:-mcp}"
+FAULT_SCENARIO="${2:-mixed}" # 可選 mixed (姿態+分壓接線故障) 或 bio (三大生理感測器穿戴與雜訊故障)
 PROVIDER_LEAD="${PASEO_LEAD_PROVIDER:-antigravity}"
 PROVIDER_HW="${PASEO_HW_PROVIDER:-claude}"
 PROVIDER_FW="${PASEO_FW_PROVIDER:-codex}"
 PROVIDER_SW="${PASEO_SW_PROVIDER:-antigravity}"
 
 echo "======================================================================"
-echo "  🔌 準備軟硬體整合故障現場 (模擬 ESP32-C3 麵包板接線與通訊複合問題)"
+echo "  🔌 準備軟硬體整合故障現場 (情境: $FAULT_SCENARIO)"
 echo "======================================================================"
-node hw-bridge/hw_doctor.js --simulate-fault mixed
+node hw-bridge/hw_doctor.js --simulate-fault "$FAULT_SCENARIO"
 echo ""
 
 if [ "$MODE" = "mcp" ]; then

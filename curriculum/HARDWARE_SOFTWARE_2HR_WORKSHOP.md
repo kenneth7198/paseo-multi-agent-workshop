@@ -143,9 +143,12 @@ flowchart TB
    - 你會看到 **主控 Agent** 不自己瞎猜，而是先叫 **Agent 1** 跑硬體診斷工具，拿到「哪條實體線接錯」的證據；
    - 接著主控 Agent 把**鎖定後的腳位表與 JSON 契約**同時發給 **Agent 2（改韌體）** 與 **Agent 3（改電腦端 OSC 橋接）**，徹底消滅「韌體跟軟體欄位對不上」的鬼打牆！
 
-#### 實戰演練 B：創作擴充 — 用 1 控 3 打造你自己的穿戴表演互動（25 分鐘）
-請學生用白話文向 **主控 Agent** 許願一個自己的穿戴表演段落，例如：
-> *「我想在舞者右手腕接 MPU6050、胸口接一圈 12 顆 NeoPixel 燈環、手掌接一塊導電布。當舞者雙手合十（導電布導通）時胸口亮起慢速金色呼吸燈；當舞者猛然甩手（加速度 > 2.5G）時，除了燈環爆閃青光，還要透過電腦橋接器送出 `/wearable/burst 1` 的 OSC 訊號給我的 TouchDesigner 切換投影畫面！請你控制底下 3 個 Agents 分別給我：① 麵包板杜邦線接線表、② 可直接燒進 ESP32-C3 的 `.ino` 程式、③ 電腦端 OSC 轉發設定與測試步驟。」*
+#### 實戰演練 B：三大生理探測擴充 — 用 1 控 3 打通「心率・肌電・呼吸膚電」舞台互動（25 分鐘）
+完全對齊 **[115-1 穿戴裝置表演材料包與課綱](../wearable-esp32c3/BIOSENSOR_CASES_115_1.md)**，全班可分三組挑選一項生理探測（亦可燒錄三合一韌體 [esp32c3_biosensor_suite.ino](../hw-bridge/esp32c3_biosensor_suite/esp32c3_biosensor_suite.ino)），用 `bash scripts/run-1-controls-3.sh mcp bio` 演練生理訊號會診：
+
+1. **❤️ 生理案例一《心之光脈 HeartPulse》（W7 / W10）**：`MAX30102 血氧心跳模組` + 黑色魔鬼氈遮光指套 + `MPU6050` 跳舞運動偽影遮罩（`Coasting BPM` 防爆音）→ 驅動 `390Ω` 限流 `WS2812B 30燈` 與 `2N2222` 震動馬達，並送出 `/bio/c3-01/bpm`、`/bio/c3-01/beat` 至 **Max/MSP / Processing**！
+2. **💪 生理案例二《肌力雷鳴 MuscleForce》（W7 / W12 狀態機）**：`KIT0012 EMG 肌電模組`（或 `5mm 單面導電膠布 + 金屬四合扣` 布袖，兩貼前臂肌腹、一貼手肘骨頭參考點，串 `1KΩ` 進 `GPIO1`）+ **開機 6 秒個人化自動校正狀態機** → 驅動 `MAX7219 8x8 點陣` 能量條與 **Max/MSP / PureData** 音色濾波張力（`/bio/c3-01/emg`）！
+3. **🌬️ 生理案例三《呼吸共鳴 BreathSync》（W7 / W11 ESP-NOW 雙人共演）**：肋骨彈性帶 `KEYES/FSR 薄膜壓力 + 10KΩ`（`GPIO0` 慢波呼吸）+ 掌心 `單面導電膠布 + 1MΩ`（`GPIO3` 膚電 GSR 與雙人牽手觸碰，完美解決 ESP32-C3 無 `touchRead` 限制）→ `ESP-NOW` 雙人呼吸相位同步與 **Processing / TouchDesigner** 全場呼吸粒子海（`/bio/c3-01/breath`、`/bio/c3-01/gsrTouch`）！
 
 ---
 

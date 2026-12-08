@@ -1,8 +1,8 @@
 # Paseo × 多 Agents 兩小時實戰工作坊：從「軟硬體整合（1 控 3 戰隊）」到跨模型編排
 
 > **雙主軸教學設計（皆可在 2 小時內完整實作、零外部 `npm install` 依賴！）**
-> - **🎯 主軸 A（軟硬體整合 × 穿戴表演篇 — 推薦首選！）**：直接回答**「桌上的 ESP32-C3、感測器跟燈條要怎麼接在電腦軟體與 TouchDesigner 上？」**，並親手建構 **「1 個主控 Agent 控制 3 個專職 Agents（硬體接線診斷師 ＋ C3 韌體感測師 ＋ 舞台軟體 OSC 橋接師）」** 一起解決現場接線與軟硬體聯調問題！
->   👉 立即開啟教案：**[curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md](./curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md)** ｜ **[實際硬體怎麼接在軟體上手冊](./wearable-esp32c3/HARDWARE_TO_SOFTWARE_GUIDE.md)**
+> - **🎯 主軸 A（軟硬體整合 × 穿戴表演與生理探測篇 — 對齊 115-1 材料包與課綱！）**：直接回答**「桌上的 ESP32-C3 SuperMini、姿態／三大生理感測器（MAX30102 心率、KIT0012 EMG 肌電、FSR 呼吸帶與導電膠布膚電）跟燈條要怎麼接在電腦軟體（Max/MSP · PureData · Processing · TouchDesigner）上？」**，並親手建構 **「1 個主控 Agent 控制 3 個專職 Agents」** 一起解決現場穿戴接線、運動偽影與軟硬體聯調問題！
+>   👉 立即開啟教案：**[2 小時軟硬體整合主軸教案](./curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md)** ｜ **[三大生理探測實戰案例集 (115-1 材料包對齊)](./wearable-esp32c3/BIOSENSOR_CASES_115_1.md)** ｜ **[實際硬體怎麼接在軟體上手冊](./wearable-esp32c3/HARDWARE_TO_SOFTWARE_GUIDE.md)**
 > - **💻 主軸 B（純軟體對照基礎篇）**：在不帶任何硬體的環境下，以輕量看板沙盒對照「標準原生 Subagent / 手動 Git Worktree」與「Paseo CLI / MCP 跨模型編排」。
 >   👉 開啟基礎課綱：**[curriculum/00-prep-and-quickstart.md](./curriculum/00-prep-and-quickstart.md)**
 

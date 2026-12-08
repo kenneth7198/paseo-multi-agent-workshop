@@ -108,6 +108,43 @@ function analyzeFrames(frames, meta = {}) {
     });
   }
 
+  // 5. 生理探測一：MAX30102 心率光學貼合與運動偽影檢查
+  const lowIrFrames = frames.filter((f) => f.irRaw !== undefined && Number(f.irRaw) < 50000);
+  const spikeBpmFrames = frames.filter((f) => f.bpm !== undefined && (Number(f.bpm) > 200 || Number(f.bpm) <= 0));
+  if (lowIrFrames.length >= Math.ceil(frames.length * 0.5) || spikeBpmFrames.length > 0) {
+    findings.push({
+      layer: 'BIO_PPG_MAX30102',
+      severity: 'HIGH',
+      symptom: `MAX30102 光學脈搏異常 (紅外光 irRaw < 50000 共 ${lowIrFrames.length} 筆；BPM 異常突波/歸零共 ${spikeBpmFrames.length} 筆)`,
+      wiringAction:
+        '1) 請用黑色魔鬼氈指套包覆 MAX30102 遮擋舞台燈紅外線干擾，鬆緊度以貼合不壓白微血管為準；2) 請 Agent 2 加入 MPU6050 運動遮罩與 Coasting BPM 慣性記憶心跳，避免跳舞晃動爆衝至 200+ BPM 使 Max/MSP 爆音。'
+    });
+  }
+
+  // 6. 生理探測二：KIT0012 EMG 肌電參考電極與飽和檢查
+  const emgRaws = frames.map((f) => Number(f.emgRaw)).filter((n) => !Number.isNaN(n));
+  if (emgRaws.length >= 4 && emgRaws.every((v) => v >= 3980)) {
+    findings.push({
+      layer: 'BIO_EMG_KIT0012',
+      severity: 'HIGH',
+      symptom: 'KIT0012 EMG 肌電原始值持續滿格飽和 (>= 3980)，無法分辨肌肉放鬆與出力',
+      wiringAction:
+        '1) 檢查三顆電極貼位：兩顆貼前臂握拳鼓起的肌腹，第三顆參考電極 (REF) 必須貼在「無肌肉的手肘或手腕骨頭突出處」；2) 確認 EMG GND 與 ESP32-C3 共地並串接 1KΩ 保護電阻進 GPIO1，再執行 6 秒個人化自動校正 (RECALIB_EMG)。'
+    });
+  }
+
+  // 7. 生理探測三：胸廓呼吸帶 FSR 預壓過緊飽和檢查
+  const breathAdcs = frames.map((f) => Number(f.breathAdc)).filter((n) => !Number.isNaN(n));
+  if (breathAdcs.length >= 4 && breathAdcs.every((v) => v >= 3950)) {
+    findings.push({
+      layer: 'BIO_BREATH_FSR',
+      severity: 'HIGH',
+      symptom: '胸帶 FSR 薄膜壓力讀值持續卡在頂端 (>= 3950)，吸氣與吐氣毫無動態起伏',
+      wiringAction:
+        '1) 確認 GPIO0 與 GND 之間已接上材料包的 10KΩ 分壓下拉電阻；2) 胸口彈性魔鬼氈綁太緊導致 FSR 預壓飽和（或 FSR 被對折短路），請放鬆魔鬼氈約 1.5 公分讓吐氣時讀值落回 800~1600。'
+    });
+  }
+
   return {
     healthy: findings.length === 0,
     sampleCount: frames.length,
@@ -170,20 +207,36 @@ function main() {
   }
 
   if (args.includes('--simulate-fault')) {
-    const capture = {
-      capturedAt: new Date().toISOString(),
-      port: '/dev/ttyACM0 (Simulated Classroom Bench)',
-      avgIntervalMs: 245,
-      frames: [
-        { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.0, rawAdc: 4095, btn: 0 },
-        { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 1.0, rawAdc: 4, btn: 0 },
-        { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.99, rawAdc: 4091, btn: 0 },
-        { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.0, rawAdc: 0, btn: 0 },
-        { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 1.0, rawAdc: 4095, btn: 0 }
-      ]
-    };
+    const faultIdx = args.indexOf('--simulate-fault');
+    const faultType = args[faultIdx + 1] || 'mixed';
+
+    const capture =
+      faultType === 'bio'
+        ? {
+            capturedAt: new Date().toISOString(),
+            port: '/dev/ttyACM0 (Simulated 115-1 Biosensor Bench)',
+            avgIntervalMs: 40,
+            frames: [
+              { id: 'c3-01', irRaw: 12400, bpm: 238, emgRaw: 4092, breathAdc: 4010, gsr: 0.25 },
+              { id: 'c3-01', irRaw: 9800, bpm: 0, emgRaw: 4095, breathAdc: 4022, gsr: 0.26 },
+              { id: 'c3-01', irRaw: 14200, bpm: 245, emgRaw: 4088, breathAdc: 4005, gsr: 0.24 },
+              { id: 'c3-01', irRaw: 11000, bpm: 0, emgRaw: 4095, breathAdc: 4018, gsr: 0.25 }
+            ]
+          }
+        : {
+            capturedAt: new Date().toISOString(),
+            port: '/dev/ttyACM0 (Simulated Classroom Bench)',
+            avgIntervalMs: 245,
+            frames: [
+              { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.0, rawAdc: 4095, btn: 0 },
+              { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 1.0, rawAdc: 4, btn: 0 },
+              { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.99, rawAdc: 4091, btn: 0 },
+              { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 0.0, rawAdc: 0, btn: 0 },
+              { id: 'c3-01', imuOk: false, g_val: 1.0, flex: 1.0, rawAdc: 4095, btn: 0 }
+            ]
+          };
     fs.writeFileSync(FAULT_FILE, JSON.stringify(capture, null, 2));
-    console.log(`✅ 已產生複合型軟硬體故障現場紀錄：${FAULT_FILE}`);
+    console.log(`✅ 已產生 [${faultType}] 軟硬體故障現場紀錄：${FAULT_FILE}`);
     console.log('👉 現在可交由「1 主控 Agent 控制 3 子 Agents」執行 --diagnose-fault 進行跨界會診！');
     return;
   }

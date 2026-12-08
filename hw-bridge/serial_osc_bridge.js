@@ -101,17 +101,32 @@ function createHardwareSoftwareBridge(options = {}) {
       btn,
       rawAdc,
       batMv,
-      burst: impactG >= 2.2 || btn === 1,
+      bpm: pkt.bpm !== undefined ? Number(pkt.bpm) : null,
+      beat: pkt.beat !== undefined ? Number(pkt.beat) : 0,
+      bioState: pkt.bioState || null,
+      emg: pkt.emg !== undefined ? Number(pkt.emg) : null,
+      breath: pkt.breath !== undefined ? Number(pkt.breath) : null,
+      gsr: pkt.gsr !== undefined ? Number(pkt.gsr) : null,
+      gsrTouch: pkt.gsrTouch !== undefined ? Number(pkt.gsrTouch) : 0,
+      burst: impactG >= 2.2 || btn === 1 || Number(pkt.beat) === 1 || Number(pkt.gsrTouch) === 1,
       updatedAtMs: Date.now()
     };
     devices.set(id, state);
 
-    // 轉發標準 OSC 1.0 封包至 TouchDesigner / Max/MSP (UDP :7000)
+    // 轉發標準 OSC 1.0 封包至 TouchDesigner / Max/MSP / PureData / Processing (UDP :7000)
     const oscChannels = [
       [`/wearable/${id}/impactG`, [impactG]],
       [`/wearable/${id}/flex`, [flex]],
       [`/wearable/${id}/btn`, [btn]]
     ];
+    // 若帶有三大生理探測欄位，同步轉發 /bio/<id>/* OSC 通道！
+    if (state.bpm !== null) oscChannels.push([`/bio/${id}/bpm`, [state.bpm]]);
+    if (pkt.beat !== undefined) oscChannels.push([`/bio/${id}/beat`, [state.beat]]);
+    if (state.emg !== null) oscChannels.push([`/bio/${id}/emg`, [state.emg]]);
+    if (state.breath !== null) oscChannels.push([`/bio/${id}/breath`, [state.breath]]);
+    if (state.gsr !== null) oscChannels.push([`/bio/${id}/gsr`, [state.gsr]]);
+    if (pkt.gsrTouch !== undefined) oscChannels.push([`/bio/${id}/gsrTouch`, [state.gsrTouch]]);
+
     for (const [addr, vals] of oscChannels) {
       const oscBuf = encodeOscMessage(addr, vals);
       udpSocket.send(oscBuf, oscTargetPort, oscTargetHost);
@@ -324,11 +339,12 @@ function RENDER_BENCH_HTML(udpPort, oscPort) {
         <button onclick="sendHw({cmd:'PING'})">發送硬體自檢 (PING)</button>
         <button onclick="sendHw({cmd:'CUE',r:0,g:230,b:255,vibeMs:0})">點亮實體燈條：青藍光</button>
         <button class="amber" onclick="sendHw({cmd:'CUE',r:255,g:150,b:20,vibeMs:150})">琥珀光 + 震動馬達 150ms</button>
+        <button onclick="sendHw({cmd:'RECALIB_EMG'})">重跑 6 秒 EMG 肌電校正</button>
         <button class="red" onclick="sendHw({cmd:'BLACKOUT'})">舞台全暗急停 (BLACKOUT)</button>
         <hr style="border-color:#293b5c;margin:1rem 0;" />
-        <strong style="font-size:0.85rem;">無板子時測試軟體與 TouchDesigner OSC 通路：</strong><br/>
-        <button onclick="simBreadboard(1.02, 0.35, 0)">模擬平穩呼吸 (1.0G)</button>
-        <button class="amber" onclick="simBreadboard(2.75, 0.85, 1)">模擬舞者甩臂爆發 (2.75G -> OSC!)</button>
+        <strong style="font-size:0.85rem;">無板子時測試軟體與 Max/MSP · Processing · TouchDesigner OSC 通路：</strong><br/>
+        <button onclick="simBreadboard({id:'c3-01',imuOk:true,impactG:1.02,flex:0.35,bpm:76,beat:1,emg:0.22,breath:0.65,gsr:0.18,gsrTouch:0})">模擬生理脈搏+深呼吸 (/bio/* OSC)</button>
+        <button class="amber" onclick="simBreadboard({id:'c3-01',imuOk:true,impactG:2.75,flex:0.85,bpm:128,beat:1,emg:0.94,breath:0.9,gsr:0.82,gsrTouch:1})">模擬肌電爆發+雙人牽手共鳴!</button>
       </div>
     </div>
 
@@ -347,11 +363,11 @@ function RENDER_BENCH_HTML(udpPort, oscPort) {
       });
       refresh();
     }
-    async function simBreadboard(impactG, flex, btn) {
+    async function simBreadboard(payload) {
       await fetch('/api/sim-hardware', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ id:'c3-01', imuOk:true, impactG, flex, btn, rawAdc: Math.round(flex*4095) })
+        body: JSON.stringify(payload)
       });
       refresh();
     }
@@ -368,12 +384,21 @@ function RENDER_BENCH_HTML(udpPort, oscPort) {
         const d = s.devices[0];
         const gPct = Math.min(100, Math.round((d.impactG / 3.5) * 100));
         const fPct = Math.round(d.flex * 100);
+        const bioHtml = (d.bpm !== null || d.emg !== null || d.breath !== null)
+          ? '<hr style="border-color:#293b5c;margin:0.8rem 0;" />' +
+            '<div>❤️ 心率 MAX30102 (/bio/' + d.id + '/bpm): <strong>' + (d.bpm ?? '-') + ' BPM</strong> ' + (d.beat ? '💓 BEAT!' : '') + (d.bioState ? ' <span style="color:#94a3b8;font-size:0.8rem;">[' + d.bioState + ']</span>' : '') + '</div>' +
+            '<div style="margin-top:0.5rem;">💪 肌電 KIT0012 EMG (/bio/' + d.id + '/emg): <strong>' + Math.round((d.emg || 0) * 100) + '%</strong>' +
+            '<div class="bar-bg"><div class="bar-fill" style="width:' + Math.round((d.emg || 0) * 100) + '%;background:#f43f5e"></div></div></div>' +
+            '<div style="margin-top:0.5rem;">🌬️ 胸帶 FSR 呼吸波 (/bio/' + d.id + '/breath): <strong>' + Math.round((d.breath || 0) * 100) + '%</strong> ｜ 🖐️ 導電膠布膚電觸碰: <strong>' + (d.gsrTouch ? '✅ 共鳴接觸!' : Math.round((d.gsr || 0) * 100) + '%') + '</strong>' +
+            '<div class="bar-bg"><div class="bar-fill" style="width:' + Math.round((d.breath || 0) * 100) + '%;background:#34d399"></div></div></div>'
+          : '';
         panel.innerHTML =
           '<div><strong>裝置 ID:</strong> ' + d.id + ' (' + d.sourceChannel + ') ｜ <strong>MPU6050 I2C:</strong> ' + (d.imuOk ? '✅ 正常 (0x68)' : '❌ 未偵測到 (檢查 SDA=6/SCL=7)') + '</div>' +
           '<div style="margin-top:0.7rem;">揮臂力道 impactG: <strong>' + d.impactG.toFixed(2) + ' G</strong> ' + (d.burst ? '⚡ OSC BURST!' : '') +
           '<div class="bar-bg"><div class="bar-fill" style="width:' + gPct + '%;background:' + (d.burst ? '#fbbf24' : '#38bdf8') + '"></div></div></div>' +
           '<div style="margin-top:0.7rem;">彎曲分壓 flex (GPIO0 ADC=' + d.rawAdc + '): <strong>' + fPct + '%</strong>' +
-          '<div class="bar-bg"><div class="bar-fill" style="width:' + fPct + '%"></div></div></div>';
+          '<div class="bar-bg"><div class="bar-fill" style="width:' + fPct + '%"></div></div></div>' +
+          bioHtml;
       }
 
       const logEl = document.getElementById('event-log');
