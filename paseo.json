@@ -1,0 +1,21 @@
+{
+  "$schema": "https://paseo.sh/schemas/paseo.config.v1.json",
+  "worktree": {
+    "setup": [
+      "node -v",
+      "node scripts/scoreboard.js || true"
+    ]
+  },
+  "scripts": {
+    "dev": {
+      "type": "service",
+      "command": "node src/server.js"
+    },
+    "check": {
+      "command": "node scripts/scoreboard.js"
+    },
+    "test:all": {
+      "command": "npm run test:all"
+    }
+  }
+}

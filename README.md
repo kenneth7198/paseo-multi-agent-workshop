@@ -1,0 +1,114 @@
+# Paseo vs 標準多 Agents：2 小時全實戰教學工作坊
+
+> **零外部依賴沙盒 × 對照式漸進實作 × 120 分鐘從手動多終端機升級到 Paseo 跨模型自主編排**
+
+本教材專為已有單一 AI Coding Agent（Claude Code、Codex、GitHub Copilot、OpenCode、Antigravity）經驗的開發者與團隊設計。在 **120 分鐘**內，學員將在同一個內建真實 Bug、新功能需求與資安漏洞的輕量全端專案（**PulseBoard 任務看板**）上，依序親手實作**「標準多 Agents 協作」**與**「Paseo 跨模型多 Agent 編排」**，從體會痛點到掌握多代理工程化實務。
+
+---
+
+## 為什麼要用「對照式教學法」？
+
+直接學多 Agent 編排工具時，最常見的問題是「不知道為什麼不開三個終端機就好」。本課程先讓學員用**標準原生方式**跑過一次多 Agent 協作，親身撞上四大瓶頸，再逐步引入 **Paseo CLI** 與 **Paseo MCP**：
+
+| 維度 | 標準 AI Coding 多 Agents（原生 Subagent + 手動 Worktree） | Paseo 多 Agent 編排平台（Daemon + CLI + MCP） |
+| :--- | :--- | :--- |
+| **模型與供應商** | 受限於單一工具自身模型（單一盲點，自己寫自己審） | **跨供應商混編**（例如 Antigravity 指揮、Codex 寫扣、Claude 唯讀資安審查） |
+| **工作區隔離** | 需手動 `git worktree add`、手動初始化與手動清除 | `paseo run --new-workspace worktree` 一鍵隔離，並自動執行 `paseo.json` setup |
+| **開發伺服器衝突** | 多個 Worktree 同時啟動易撞 `EADDRINUSE` 連接埠衝突 | `paseo.json` 託管 `service` 腳本，統一管理生命週期、健康檢查與獨立終端 |
+| **上下文交接** | **人腦剪貼簿瓶頸**：開發者在不同終端機間手動複製貼上 | 透過 `paseo send` 或 MCP `create_agent` / `send_agent_prompt` 結構化自動交接 |
+| **背景與遠端監控** | 關掉終端機或斷線即中斷，難以跨裝置追蹤 | 本地/伺服器 Daemon 常駐，支援 CLI、Desktop、Web 與手機端即時監控與權限審批 |
+
+---
+
+## 雙軌架構全景圖
+
+```mermaid
+flowchart TB
+    subgraph TrackA["階段一：標準多 Agents（Module 1 · 30 分鐘）"]
+        DevA["開發者（人腦協調 / 複製貼上）"]
+        DevA -->|"原生內建 Subagent"| SingleTool["單一 Agent 工具\n(同模型調查 + 修改)"]
+        DevA -->|"手動 git worktree add"| WT1["終端機 1：手動跑 Agent A"]
+        DevA -->|"手動 git worktree add"| WT2["終端機 2：手動跑 Agent B"]
+    end
+
+    subgraph TrackB["階段二 & 三：Paseo 跨模型編排（Module 2-3 · 65 分鐘）"]
+        Human["開發者 / 架構師"] -->|"一句高階目標或 Paseo CLI"| Lead["前導指揮官 Agent\n(Orchestrator Profile)"]
+        Lead -->|"MCP: create_workspace + create_agent"| Daemon["Paseo Daemon 控制平面\n(paseo.json 託管腳本 & Worktrees)"]
+        Daemon -->|"Worktree 1"| Debugger["Debugger Agent\n(修復 ISSUE-01)"]
+        Daemon -->|"Worktree 2"| Coder["Coder Agent\n(實作 ISSUE-02)"]
+        Daemon -->|"Read-Only / Plan Mode"| Committee["跨模型唯讀審查委員會\n(審查 ISSUE-03 XSS 與邊界漏洞)"]
+    end
+```
+
+---
+
+## 120 分鐘課程時程表（可嚴格於 2 小時內操作完畢）
+
+| 時間區段 | 單元名稱 | 實作重點與交付成果 | 教材連結 |
+| :--- | :--- | :--- | :--- |
+| **00:00 - 00:15** (15m) | **Module 0：環境檢查與沙盒計分板** | 啟動零依賴 PulseBoard、跑計分板 `npm run check`（初始 1/4 通過）、確認 `paseo provider ls` | [00-prep-and-quickstart.md](./curriculum/00-prep-and-quickstart.md) |
+| **00:15 - 00:45** (30m) | **Module 1：標準多 Agents 協作實戰** | Lab 1A 原生 Subagent 唯讀調查 `ISSUE-01`；Lab 1B 手動 `git worktree` 雙終端機平行開發與痛點體驗 | [01-standard-multi-agents.md](./curriculum/01-standard-multi-agents.md) |
+| **00:45 - 01:25** (40m) | **Module 2：Paseo CLI 平行派工與跨模型審查** | Lab 2A `paseo.json` 託管腳本；Lab 2B `paseo run` 背景雙開 Worktree、`paseo send` 即時糾偏、異質模型唯讀 Review | [02-paseo-cli-orchestration.md](./curriculum/02-paseo-cli-orchestration.md) |
+| **01:25 - 01:50** (25m) | **Module 3：Paseo MCP 主帥自主編排與委員會** | 設定四大 Agent Profiles、由主帥 Agent 自動透過 MCP 拆解派工並組建雙模型唯讀審查攻克 `ISSUE-03` | [03-paseo-mcp-autonomous.md](./curriculum/03-paseo-mcp-autonomous.md) |
+| **01:50 - 02:00** (10m) | **Module 4：合併驗收、排程巡檢與選型決策樹** | 分支合併、`npm run check` **4/4 全綠通關**、`paseo schedule` 自動巡檢延伸與架構選型總結 | [04-wrapup-and-patterns.md](./curriculum/04-wrapup-and-patterns.md) |
+
+**輔助資源：**
+- [一頁式指令與架構速查表 (CHEATSHEET.md)](./curriculum/CHEATSHEET.md)
+- [講師帶課與控場指南 (INSTRUCTOR_GUIDE.md)](./curriculum/INSTRUCTOR_GUIDE.md)
+- [卡關救援參考解答 (SOLUTION_GUIDE.md)](./solutions/SOLUTION_GUIDE.md)
+
+---
+
+## 30 秒快速啟動（零 `npm install`！）
+
+### 1. 先決條件
+- **Node.js `>= 18`**（使用純內建 `node:http` 與 `node:test`，不需安裝任何套件，離線亦可跑測試！）
+- **Git `>= 2.30`**（支援 `git worktree`）
+- **Paseo CLI**（若尚未安裝：`npm install -g @getpaseo/cli` 並執行 `paseo onboard`）
+- 至少 **1～2 個已登入的 AI Coding Agent Provider**（如 Claude Code、Codex、GitHub Copilot、OpenCode 或 Antigravity）
+
+### 2. 複製專案並啟動實戰計分板
+```bash
+git clone https://github.com/kenneth7198/paseo-multi-agent-workshop.git
+cd paseo-multi-agent-workshop
+
+# 1. 驗證基礎環境測試（應立即通過）
+npm test
+
+# 2. 查看實戰闖關計分板（初始狀態：基礎環境 PASS，三張實戰工單待解鎖！）
+npm run check
+
+# 3. 啟動 PulseBoard 網頁看板（預設 http://localhost:3000）
+npm start
+```
+
+---
+
+## 沙盒專案內建的三張實戰工單
+
+學員將在 2 小時內指揮多 Agents 解鎖以下三個真實工程任務（詳見 `docs/issues/`）：
+
+1. **[ISSUE-01：狀態篩選失靈與高優先級統計錯誤](./docs/issues/ISSUE-01-filter-and-stats.md)** *(Module 1 除錯實戰)*
+   - 前後端對「已完成」狀態命名不一致（`completed` vs `done`），且統計卡片把已完成的任務也誤算進「待處理高優先級」。
+2. **[ISSUE-02：新增關鍵字搜尋與標籤過濾功能](./docs/issues/ISSUE-02-search-and-tags.md)** *(Module 2 平行開發實戰)*
+   - 擴充 `GET /api/tasks?q=<keyword>&tag=<tag>` 與前端即時搜尋/標籤篩選列。
+3. **[ISSUE-03：API 輸入驗證缺失與前端 XSS 資安漏洞](./docs/issues/ISSUE-03-security-and-validation.md)** *(Module 2 審查 & Module 3 MCP 委員會修復實戰)*
+   - `POST /api/tasks` 未擋空白/超長標題與非法優先級，且前端使用未跳脫的 `innerHTML` 渲染任務標題導致 DOM XSS。
+
+---
+
+## 專案目錄結構
+
+```text
+paseo-multi-agent-workshop/
+├── AGENTS.md                  # 多 Agent 共享規範與角色契約
+├── CLAUDE.md                  # Claude Code 自動載入入口
+├── paseo.json                 # Paseo Worktree 初始化與託管腳本設定
+├── curriculum/                # 00 ~ 04 完整兩小時課綱、速查表與講師指南
+├── docs/issues/               # 三張標準化實戰工單 (ISSUE-01 ~ 03)
+├── prompts/                   # 四大角色標準提示詞範本與 Paseo Profiles 設定參考
+├── src/                       # PulseBoard 零依賴 Node.js API 與單頁前端
+├── tests/                     # baseline 基礎測試與 acceptance 完整驗收測試
+├── scripts/                   # scoreboard.js 闖關計分板與標準 worktree 示範腳本
+└── solutions/                 # 講師與學員卡關救援解答指南
+```

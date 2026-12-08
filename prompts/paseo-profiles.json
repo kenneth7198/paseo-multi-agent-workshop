@@ -1,0 +1,29 @@
+{
+  "_comment": "可在 Paseo UI > Settings > Agent Profiles 建立以下四個標準角色，供主帥 Agent 透過 list_profiles 自動識別與派工（provider/model 可依團隊實際已啟用的供應商自由替換，建議讓 Reviewer 與 Coder 採用不同模型家族以消除單一模型盲點）",
+  "recommendedProfiles": [
+    {
+      "name": "Workshop-Lead（前導指揮）",
+      "provider": "antigravity",
+      "modeId": "full-access",
+      "notes": "統籌拆解工單、建立隔離 git worktree、分派 Coder/Debugger、召集跨模型 Reviewer 並把關最終 npm run check 驗收。"
+    },
+    {
+      "name": "Workshop-Coder（功能實作）",
+      "provider": "codex",
+      "modeId": "full-access",
+      "notes": "負責在獨立 worktree 實作新功能（如 ISSUE-02 搜尋與標籤）或修補資安缺口（ISSUE-03），遵守零外部依賴並跑過測試。"
+    },
+    {
+      "name": "Workshop-Debugger（根因除錯）",
+      "provider": "claude",
+      "modeId": "auto",
+      "notes": "負責重現 Bug、追蹤前後端契約不一致根因（如 ISSUE-01）並做最小幅度修復。"
+    },
+    {
+      "name": "Workshop-Reviewer（唯讀審查）",
+      "provider": "claude",
+      "modeId": "plan",
+      "notes": "嚴格唯讀模式（Plan / Read-only），禁止改檔；專責審查 XSS、API 輸入驗證與邊界條件，與 Coder 形成異質模型交叉把關。"
+    }
+  ]
+}
