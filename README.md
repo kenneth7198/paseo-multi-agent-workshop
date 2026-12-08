@@ -1,5 +1,7 @@
 # Paseo × 多 Agents 兩小時實戰工作坊：從「軟硬體整合（1 控 3 戰隊）」到跨模型編排
 
+> **🚀 第一次進來的學生／助教請先看這裡**：**[10 分鐘學生起手式指南 (STUDENT_START_HERE.md)](./STUDENT_START_HERE.md)**（教你用 `paseo clone` 一行開新 Workspace、跑 `bash scripts/setup-workshop.sh` 健檢，以及貼上開機咒語啟動「1 控 3」多 Agents！）
+
 > **雙主軸教學設計（皆可在 2 小時內完整實作、零外部 `npm install` 依賴！）**
 > - **🎯 主軸 A（軟硬體整合 × 穿戴表演與生理探測篇 — 對齊 115-1 材料包與課綱！）**：直接回答**「桌上的 ESP32-C3 SuperMini、姿態／三大生理感測器（MAX30102 心率、KIT0012 EMG 肌電、FSR 呼吸帶與導電膠布膚電）跟燈條要怎麼接在電腦軟體（Max/MSP · PureData · Processing · TouchDesigner）上？」**，並親手建構 **「1 個主控 Agent 控制 3 個專職 Agents」** 一起解決現場穿戴接線、運動偽影與軟硬體聯調問題！
 >   👉 立即開啟教案：**[2 小時軟硬體整合主軸教案](./curriculum/HARDWARE_SOFTWARE_2HR_WORKSHOP.md)** ｜ **[ESP-NOW 雙人多合一實作課 (Module 6)](./curriculum/06-espnow-duet-multi-component-lab.md)** ｜ **[六道 ESP-NOW 多合一雙人題庫](./wearable-esp32c3/ESPNOW_DUET_CHALLENGES.md)** ｜ **[三大生理探測案例集](./wearable-esp32c3/BIOSENSOR_CASES_115_1.md)** ｜ **[115-1 全材料包 17 元件接線總表](./wearable-esp32c3/KIT_115_1_COMPONENT_WIRING_ATLAS.md)**
