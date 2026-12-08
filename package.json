@@ -4,6 +4,7 @@
   "description": "2-hour hands-on workshop: ESP32-C3 Hardware-Software Integration with 1-Controls-3 Paseo Multi-Agents & Standard Multi-Agent comparison",
   "private": true,
   "scripts": {
+    "setup:paseo": "bash scripts/bootstrap-paseo-4agents.sh",
     "bridge": "node hw-bridge/serial_osc_bridge.js",
     "hw:scan": "node hw-bridge/hw_doctor.js --scan",
     "hw:probe": "node hw-bridge/hw_doctor.js --probe",
